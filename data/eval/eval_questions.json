@@ -1,0 +1,62 @@
+[
+  {
+    "question": "系统支持哪些文档格式？",
+    "answer": "支持 PDF、Word（docx/doc）、TXT、Markdown 格式，其中 PDF 包含普通文本和扫描件两种处理方式。",
+    "question_type": "single_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "混合检索用了哪两种检索方式？权重分别是多少？",
+    "answer": "使用 BM25 关键词检索和 FAISS 向量检索，BM25 权重 0.4，向量权重 0.6。",
+    "question_type": "single_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "语义切分策略是如何工作的？",
+    "answer": "先按段落边界粗切，对超长段落计算相邻句子的嵌入相似度，在相似度低于阈值（默认0.75）的语义断裂处细切，保证 chunk 不超过 500 字符且有 80 字符重叠。",
+    "question_type": "multi_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "它的重排序模型是什么？",
+    "answer": "使用 BAAI/bge-reranker-base 作为重排序模型，对混合检索返回的 Top-20 候选进行精排，最终保留 Top-5。",
+    "question_type": "coreference",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "扫描件 PDF 是怎么处理的？",
+    "answer": "先判断平均每页文本是否少于 50 字符，若是则判定为扫描件，使用 PaddleOCR 逐页识别，按 y 坐标排序保持阅读顺序，置信度低于 0.7 的内容会被过滤。",
+    "question_type": "multi_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "增量更新是怎么实现的？",
+    "answer": "通过 MD5 哈希对比文档变更，仅对新增和变更的文档重新切分和向量化，已移除文档的 chunk 会被删除，避免重复向量化耗时。",
+    "question_type": "single_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "查询改写解决什么问题？",
+    "answer": "解决多轮对话中的指代消解问题，将包含'它''这个'等指代的后续问题改写为不依赖上下文的独立查询，提升检索准确率。",
+    "question_type": "single_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "系统是否支持联网获取外部信息？",
+    "answer": "不支持。系统设计为全离线运行，数据不出本机，仅基于已上传的知识库文档回答问题。",
+    "question_type": "negation",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "RAGAS 评测包含哪些指标？",
+    "answer": "包含忠实度（faithfulness）、答案相关性（answer_relevancy）、上下文相关性（context_relevancy）三个核心指标。",
+    "question_type": "single_hop",
+    "source_doc": "README.md"
+  },
+  {
+    "question": "表格是怎么提取和处理的？",
+    "answer": "使用 pdfplumber 提取 PDF 表格，Word 表格通过 python-docx 提取，提取后转换为 Markdown 表格格式拼接到正文中，保留表格结构信息。",
+    "question_type": "multi_hop",
+    "source_doc": "README.md"
+  }
+]

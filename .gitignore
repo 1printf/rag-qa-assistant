@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+vector_store/
+data/documents/*
+!data/documents/.gitkeep
+data/eval/*.json
+!data/eval/eval_questions.json
+*.log
+.venv/
+venv/
+env/
+*.egg-info/
+.DS_Store
+Thumbs.db
