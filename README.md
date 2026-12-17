@@ -2,6 +2,45 @@
 
 基于检索增强生成（RAG）构建的全离线本地知识库问答工具，文档解析、向量检索与大模型生成均在本机完成，适用于对数据隐私敏感的内网文档检索与问答场景。
 
+## 系统架构
+
+```mermaid
+flowchart LR
+    subgraph IDX["离线建库与增量更新"]
+        DOC["多格式文档<br/>PDF · Word · MD · 扫描件"]
+        LOAD["document_loader.py<br/>pypdf · pdfplumber · PaddleOCR"]
+        SPLIT["text_splitter.py<br/>段落边界 + 语义相似度切分"]
+        INC["MD5 变更检测 + 向量化<br/>Ollama / BGE Embedding"]
+        STORE[("本地持久化索引<br/>FAISS + BM25 + manifest")]
+        DOC --> LOAD --> SPLIT --> INC --> STORE
+    end
+
+    subgraph QA["在线多轮问答与评测"]
+        Q["用户提问 + 历史对话"]
+        RW["query_rewriter.py<br/>指代消解查询改写"]
+        VEC["FAISS 语义召回<br/>权重 0.6"]
+        BM["BM25 关键词召回<br/>权重 0.4"]
+        RR["bge-reranker 精排<br/>Top-20 → Top-5"]
+        GEN["generator.py<br/>Ollama Qwen2.5 溯源生成"]
+        OUT["带来源引用回答<br/>+ RAGEvaluator 评测"]
+        Q --> RW
+        RW --> VEC
+        RW --> BM
+        STORE -.-> VEC
+        STORE -.-> BM
+        VEC --> RR
+        BM --> RR
+        RR --> GEN --> OUT
+    end
+
+    classDef idx fill:#1e293b,stroke:#38bdf8,color:#f8fafc
+    classDef qa fill:#172554,stroke:#818cf8,color:#f8fafc
+    classDef store fill:#0f291e,stroke:#34d399,color:#f8fafc
+    class DOC,LOAD,SPLIT,INC idx
+    class Q,RW,VEC,BM,RR,GEN,OUT qa
+    class STORE store
+```
+
 ## 核心特性
 
 ### 混合检索 + 重排序
